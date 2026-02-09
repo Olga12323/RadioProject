@@ -3,20 +3,39 @@ package ru.netology;
 public class Radio {
     private int currentStation;
     private int currentVolume;
+    private int maxStation;
+
+    // Конструктор по умолчанию (10 станций)
+    public Radio() {
+        this.maxStation = 9;
+    }
+
+    // Конструктор с параметром
+    public Radio(int stationCount) {
+        if (stationCount <= 0) {
+            this.maxStation = 9;
+        } else {
+            this.maxStation = stationCount - 1;
+        }
+    }
+
+    public int getMaxStation() {
+        return maxStation;
+    }
 
     public int getCurrentStation() {
         return currentStation;
     }
 
     public void setCurrentStation(int newStation) {
-        if (newStation < 0 || newStation > 9) {
+        if (newStation < 0 || newStation > maxStation) {
             return;
         }
         currentStation = newStation;
     }
 
     public void nextStation() {
-        if (currentStation == 9) {
+        if (currentStation == maxStation) {
             currentStation = 0;
         } else {
             currentStation++;
@@ -25,7 +44,7 @@ public class Radio {
 
     public void prevStation() {
         if (currentStation == 0) {
-            currentStation = 9;
+            currentStation = maxStation;
         } else {
             currentStation--;
         }

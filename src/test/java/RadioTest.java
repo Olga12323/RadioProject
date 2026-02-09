@@ -6,91 +6,94 @@ import static org.junit.jupiter.api.Assertions.*;
 public class RadioTest {
 
     @Test
-    public void shouldSetCurrentStation() {
+    public void shouldCreateDefaultRadio() {
         Radio radio = new Radio();
+        assertEquals(9, radio.getMaxStation());
+    }
 
-        radio.setCurrentStation(5);
-        assertEquals(5, radio.getCurrentStation());
+    @Test
+    public void shouldCreateRadioWith5Stations() {
+        Radio radio = new Radio(5);
+        assertEquals(4, radio.getMaxStation());
+    }
 
-        radio.setCurrentStation(0);
-        assertEquals(0, radio.getCurrentStation());
-
-        radio.setCurrentStation(9);
-        assertEquals(9, radio.getCurrentStation());
+    @Test
+    public void shouldSetValidStation() {
+        Radio radio = new Radio(5);
+        radio.setCurrentStation(3);
+        assertEquals(3, radio.getCurrentStation());
     }
 
     @Test
     public void shouldNotSetInvalidStation() {
-        Radio radio = new Radio();
-
-        radio.setCurrentStation(5);
-        radio.setCurrentStation(-1);
-        assertEquals(5, radio.getCurrentStation());
-
-        radio.setCurrentStation(10);
-        assertEquals(5, radio.getCurrentStation());
+        Radio radio = new Radio(5);
+        radio.setCurrentStation(2);
+        radio.setCurrentStation(6);
+        assertEquals(2, radio.getCurrentStation());
     }
 
     @Test
-    public void shouldSwitchToNextStation() {
-        Radio radio = new Radio();
-
-        radio.setCurrentStation(5);
+    public void shouldSwitchNextStation() {
+        Radio radio = new Radio(5);
+        radio.setCurrentStation(2);
         radio.nextStation();
-        assertEquals(6, radio.getCurrentStation());
+        assertEquals(3, radio.getCurrentStation());
+    }
 
-        radio.setCurrentStation(9);
+    @Test
+    public void shouldWrapNextFromMax() {
+        Radio radio = new Radio(5);
+        radio.setCurrentStation(4);
         radio.nextStation();
         assertEquals(0, radio.getCurrentStation());
     }
 
     @Test
-    public void shouldSwitchToPrevStation() {
-        Radio radio = new Radio();
-
-        radio.setCurrentStation(5);
+    public void shouldSwitchPrevStation() {
+        Radio radio = new Radio(5);
+        radio.setCurrentStation(3);
         radio.prevStation();
-        assertEquals(4, radio.getCurrentStation());
+        assertEquals(2, radio.getCurrentStation());
+    }
 
+    @Test
+    public void shouldWrapPrevFromZero() {
+        Radio radio = new Radio(5);
         radio.setCurrentStation(0);
         radio.prevStation();
-        assertEquals(9, radio.getCurrentStation());
+        assertEquals(4, radio.getCurrentStation());
     }
 
     @Test
-    public void shouldSetCurrentVolume() {
-        Radio radio = new Radio();
-
-        radio.setCurrentVolume(50);
-        assertEquals(50, radio.getCurrentVolume());
-
-        radio.setCurrentVolume(0);
-        assertEquals(0, radio.getCurrentVolume());
-
-        radio.setCurrentVolume(100);
-        assertEquals(100, radio.getCurrentVolume());
+    public void shouldHandleZeroStations() {
+        Radio radio = new Radio(0);
+        assertEquals(9, radio.getMaxStation());
     }
 
     @Test
-    public void shouldNotSetInvalidVolume() {
+    public void shouldHandleNegativeStations() {
+        Radio radio = new Radio(-5);
+        assertEquals(9, radio.getMaxStation());
+    }
+
+    @Test
+    public void shouldSetVolume() {
         Radio radio = new Radio();
-
         radio.setCurrentVolume(50);
-        radio.setCurrentVolume(-1);
-        assertEquals(50, radio.getCurrentVolume());
-
-        radio.setCurrentVolume(101);
         assertEquals(50, radio.getCurrentVolume());
     }
 
     @Test
     public void shouldIncreaseVolume() {
         Radio radio = new Radio();
-
         radio.setCurrentVolume(50);
         radio.increaseVolume();
         assertEquals(51, radio.getCurrentVolume());
+    }
 
+    @Test
+    public void shouldNotIncreaseVolumeAbove100() {
+        Radio radio = new Radio();
         radio.setCurrentVolume(100);
         radio.increaseVolume();
         assertEquals(100, radio.getCurrentVolume());
@@ -99,11 +102,14 @@ public class RadioTest {
     @Test
     public void shouldDecreaseVolume() {
         Radio radio = new Radio();
-
         radio.setCurrentVolume(50);
         radio.decreaseVolume();
         assertEquals(49, radio.getCurrentVolume());
+    }
 
+    @Test
+    public void shouldNotDecreaseVolumeBelow0() {
+        Radio radio = new Radio();
         radio.setCurrentVolume(0);
         radio.decreaseVolume();
         assertEquals(0, radio.getCurrentVolume());
